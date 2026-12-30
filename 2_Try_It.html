@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Try It: Submit a personal loan application</title>
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--ink:#1c1e23;--ink2:#2a2d34;--line2:#444954;--amber:#ffc53d;--mut2:#b4b9c4;--ok:#17713f;--bad:#b3261e;
+--app:#12384a;--app2:#1c5068;--link:#0b6188;--bd:#d3dbe0;--bg:#f1f4f6;--tx:#1d2b33;--mut:#56666f}
+html,body{height:100%}body{overflow-x:hidden}
+body{font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,"Liberation Sans",Arial,sans-serif;background:#0f1013;color:#fff}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#stage{min-height:100%;display:flex;gap:20px;padding:16px;justify-content:center;align-items:center}
+#fit{position:relative;flex:none}
+#frame{position:absolute;left:0;top:0;width:1100px;height:720px;transform-origin:0 0;background:#fff;border-radius:8px;overflow:hidden;color:var(--tx);font-size:14px;user-select:none;-webkit-user-select:none}
+#panel{flex:none;width:320px;background:var(--ink);border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+@media(max-width:899px){#stage{flex-direction:column;justify-content:flex-start;padding:8px;gap:10px}#panel{width:100%;height:auto!important}}
+/* training panel */
+#panel h1{font-size:26px;line-height:1.1;font-weight:700}
+#panel h2{font-size:18px;line-height:1.35;font-weight:600}
+.course{color:var(--mut2);font-size:13px;margin-bottom:3px}
+.dim{color:var(--mut2);font-size:14px}
+.stepno{color:var(--amber);font-weight:600;font-size:14px}
+.bar{display:flex;gap:4px}.bar i{flex:1;height:6px;border-radius:3px;background:var(--line2)}
+.bar .on{background:var(--amber)}.bar .full{background:#4cc27c}.bar .half{background:#ffc53d}.bar .zero{background:#ef6a60}.bar .now{background:#fff}
+.btn{border:0;border-radius:6px;padding:10px 16px;font-weight:600;background:var(--amber);color:#1c1e23}
+.btn:hover{background:#ffd36b}.btn.alt{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px #747b89}.btn.alt:hover{background:var(--ink2)}
+.btn:disabled{opacity:.4;cursor:default}
+.rowb{display:flex;gap:8px}.rowb .btn{flex:1;padding:10px 6px}
+.push{margin-top:auto}
+ol.outline{list-style:none;padding:0;display:flex;flex-direction:column;gap:1px}
+ol.outline button{width:100%;text-align:left;background:none;border:0;border-radius:5px;padding:6px 8px;color:var(--mut2);font-size:14px;display:flex;gap:10px}
+ol.outline button:hover{background:var(--ink2)}ol.outline b{width:18px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+ol.outline [aria-current]{background:var(--amber);color:#1c1e23;font-weight:600}ol.outline .done{color:#fff}
+.score{display:flex;align-items:baseline;gap:8px}.score b{font-size:46px;line-height:1;font-variant-numeric:tabular-nums}
+.case{background:var(--ink2);border-radius:6px;padding:12px 14px;font-size:14px}
+.case h3{font-size:14px;margin-bottom:6px}.case dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px}.case dt{color:var(--mut2)}.case dd{margin:0}
+/* training layer over the app */
+#fx{position:absolute;inset:0;pointer-events:none;z-index:50}
+.ring{position:absolute;border:3px solid var(--amber);border-radius:8px;box-shadow:0 0 0 2px #1c1e23;animation:p 1.3s ease-in-out infinite}
+@keyframes p{50%{box-shadow:0 0 0 2px #1c1e23,0 0 0 10px #ffc53d66}}
+.tip{position:absolute;width:290px;background:var(--ink);color:#fff;border-radius:8px;padding:14px 16px;box-shadow:0 8px 28px #0007;font-size:15px}
+.tip .stepno{margin-bottom:3px}
+.tip.pop{pointer-events:auto;background:#fff;color:var(--tx);border:2px solid var(--bad)}
+.tip.pop h4{color:var(--bad);font-size:17px;margin-bottom:3px}.tip.pop.good{border-color:var(--ok)}.tip.pop.good h4{color:var(--ok);margin:0}
+.tip.pop button{margin-top:10px;border:0;border-radius:5px;background:var(--bad);color:#fff;font-weight:600;padding:7px 14px}
+#cur{position:absolute;left:0;top:0;width:28px;height:28px;filter:drop-shadow(0 2px 3px #0008);z-index:3}
+.rip{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;border:4px solid var(--amber);background:#ffc53d55;animation:r .45s ease-out forwards}
+@keyframes r{from{transform:scale(.2)}to{transform:scale(1.2);opacity:0}}
+.key{position:absolute;background:#fff;color:#1c1e23;border:1px solid #8b929c;border-bottom-width:4px;border-radius:6px;padding:3px 12px;font-weight:600}
+#cover{position:absolute;inset:0;z-index:60;background:#12232dd9;display:flex;align-items:center;justify-content:center}
+#cover[hidden]{display:none}
+.card{background:#fff;border-radius:10px;padding:32px 36px;width:580px;max-height:690px;overflow:auto;font-size:16px}
+.card h2{font-size:28px;line-height:1.2;margin-bottom:10px}.card p{margin-bottom:12px}.card ul{padding-left:20px;margin-bottom:20px}.card li{margin:5px 0}
+.card .btn{font-size:16px;padding:12px 24px}
+.res{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0 18px}.res td,.res th{padding:5px 8px;border-bottom:1px solid var(--bd);text-align:left}.res :last-child{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:52px;font-weight:700;line-height:1}
+.pass{color:var(--ok)}.fail{color:var(--bad)}
+/* the bank application */
+.chrome{height:36px;background:#dfe4e8;display:flex;align-items:center;gap:10px;padding:0 12px;color:#4d5a62}
+.chrome svg{width:16px;height:16px}.url{flex:1;background:#fff;border-radius:14px;padding:3px 14px;font-size:13px}
+.top{height:50px;background:var(--app);color:#fff;display:flex;align-items:center;padding:0 18px;gap:12px}
+.top strong{font-size:17px}.top .sep{width:1px;height:22px;background:#ffffff55}.top .r{margin-left:auto;display:flex;gap:18px;align-items:center;font-size:13px}
+.av{width:30px;height:30px;border-radius:50%;background:#d9e8ee;color:var(--app);display:grid;place-items:center;font-weight:700;font-size:12px}
+.body{display:flex;height:634px}
+nav{width:188px;background:#fff;border-right:1px solid var(--bd);padding:12px 8px;display:flex;flex-direction:column;gap:2px}
+nav button{border:0;background:none;text-align:left;padding:9px 12px;border-radius:5px;display:flex;gap:10px;align-items:center}
+nav button:hover{background:var(--bg)}nav .sel{background:#e0ecf1;color:var(--app);font-weight:600}nav svg{width:18px;height:18px}
+.main{flex:1;background:var(--bg);padding:20px 24px;position:relative;min-width:0}
+.main h2{font-size:22px;font-weight:600}.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.b{border:1px solid #9fb0b9;background:#fff;border-radius:5px;padding:8px 16px;font-weight:600}.b:hover{background:#f0f5f7}
+.b.p{background:var(--link);border-color:var(--link);color:#fff}.b.p:hover{background:#094f6f}.b[aria-disabled=true]{opacity:.5}
+.box{background:#fff;border:1px solid var(--bd);border-radius:6px}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:16px}.kp div{padding:12px 18px;border-right:1px solid var(--bd)}.kp div:last-child{border:0}.kp b{display:block;font-size:24px;font-weight:600}
+.t{width:100%;border-collapse:collapse}.t th{font-weight:600;color:var(--mut);font-size:13px;background:#f8fafb}.t th,.t td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--bd)}.t tr:last-child td{border-bottom:0}.t .n{text-align:right;font-variant-numeric:tabular-nums}
+.t tr[data-act]{cursor:pointer}.t tr[data-act]:hover{background:#f3f8fa}.t tr.sel{background:#dcebf2!important}
+.st{padding:2px 9px;border-radius:10px;font-size:12.5px;font-weight:600;background:#e7ecef}.st.g{background:#dcf1e4;color:#125c33}.st.a{background:#fdeecb;color:#6d4a00}.st.b1{background:#dcebf7;color:#0d4a75}
+.box>h3{font-size:15px;padding:11px 14px;border-bottom:1px solid var(--bd)}
+.fld{position:relative}.fld>label,.lb{display:block;font-weight:600;font-size:13px;margin-bottom:4px}
+.in{width:100%;height:36px;border:1px solid #8fa1ab;border-radius:4px;background:#fff;padding:0 10px;text-align:left;display:flex;align-items:center;justify-content:space-between;user-select:text;-webkit-user-select:text}
+.in svg{width:16px;height:16px}.ph{color:#66757e}
+.cust{display:flex;gap:30px;padding:10px 16px;margin-bottom:12px;align-items:center}.cust span{color:var(--mut);display:block;font-size:12.5px}.cust b{font-weight:600}.cust .st{margin-left:auto}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--bd);margin-bottom:14px}.tabs button{border:0;background:none;padding:7px 2px;border-bottom:3px solid transparent;color:var(--mut)}.tabs .sel{color:var(--app);font-weight:600;border-color:var(--link)}
+.two{display:grid;grid-template-columns:1fr 262px;gap:16px;align-items:start}.form{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}.wide{grid-column:1/-1}
+.menu{position:absolute;left:0;right:0;top:62px;background:#fff;border:1px solid #8fa1ab;border-radius:4px;box-shadow:0 6px 18px #0003;z-index:9;padding:4px}
+.menu button{display:block;width:100%;border:0;background:none;text-align:left;padding:8px 10px;border-radius:3px}.menu button:hover,.menu .hov{background:#e0ecf1}
+.cal{position:absolute;left:0;bottom:42px;width:266px;background:#fff;border:1px solid #8fa1ab;border-radius:5px;box-shadow:0 6px 18px #0003;z-index:9;padding:10px}
+.cal header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:600}.cal header button{border:0;background:none;padding:2px 10px;font-size:18px;border-radius:4px}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:13px}.cg span{color:var(--mut);padding:3px}.cg button{border:0;background:none;height:29px;border-radius:4px}.cg button:hover,.cg .hov{background:#e0ecf1}
+.sl{height:30px;position:relative;cursor:pointer;touch-action:none;margin:0 10px}.sl:before,.sl i{content:"";position:absolute;left:0;top:12px;height:6px;border-radius:3px;background:#c8d3d9;width:100%}.sl i{background:var(--link)}
+.sl em{position:absolute;top:4px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#fff;border:3px solid var(--link);cursor:grab}
+.tk{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}.tk span{width:22px;text-align:center}
+.sum dl{padding:6px 14px 12px}.sum div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #e6ebee}.sum div:last-child{border:0}.sum dt{color:var(--mut)}.sum dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.ft{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.docs{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pad{padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.file{display:flex;gap:10px;align-items:center;border:1px solid var(--bd);border-radius:5px;padding:9px 12px;background:#fff;text-align:left;width:100%;cursor:grab;touch-action:none}.file:hover{border-color:var(--link)}.file.sel{border-color:var(--link);background:#e0ecf1}
+.file svg{width:24px;height:24px;color:#8a3b34;flex:none}.file small,.slot small{color:var(--mut);display:block;font-size:12.5px}.file span{pointer-events:none}
+.ghost{position:absolute;width:260px;box-shadow:0 8px 20px #0005;z-index:2;opacity:.95;color:var(--tx)}
+.slot{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;background:#fff;border:1px solid var(--bd);border-radius:5px;padding:9px 12px;min-height:58px}.slot.e{border:2px dashed #7f96a2;background:#f8fafb}.slot.over{border-color:var(--link);background:#e0ecf1}
+.dec{padding:26px 30px;margin-bottom:16px}.box.dec>h3{font-size:26px;color:#125c33;margin:6px 0;padding:0;border:0}
+.dg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}.dg span{display:block;color:var(--mut);font-size:13px}.dg b{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.busy{position:absolute;inset:0;background:#f1f4f6e6;z-index:20;display:grid;place-content:center;justify-items:center;gap:14px;font-size:17px;font-weight:600}
+.spin{width:40px;height:40px;border-radius:50%;border:5px solid #c8d3d9;border-top-color:var(--link);animation:s .8s linear infinite}@keyframes s{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.ring,.spin{animation:none}}
+</style></head><body>
+<main id="stage"><div id="fit"><div id="frame"><div id="app" tabindex="-1" style="outline:0"></div><div id="fx"></div><div id="cover" hidden></div></div></div><aside id="panel" aria-label="Training panel"></aside></main>
+<div id="say" aria-live="polite" style="position:absolute;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+<script>
+// ---------- The simulated bank application ----------
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const IC={dash:svg('<path d="M4 11l8-7 8 7v9H4z"/>'),pipe:svg('<path d="M4 6h16M4 12h16M4 18h10"/>'),cust:svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>'),rate:svg('<path d="M5 19L19 5"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>'),rep:svg('<path d="M5 20V10M12 20V4M19 20v-7"/>'),set:svg('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),
+down:svg('<path d="M6 9l6 6 6-6"/>'),cal:svg('<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>'),file:svg('<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/>'),lock:svg('<path d="M6 11h12v9H6zM9 11V8a3 3 0 016 0v3"/>'),back:svg('<path d="M14 6l-6 6 6 6"/>')};
+const INIT={screen:'dash',q:'',searched:false,row:null,product:null,dd:false,amount:'',term:12,termSet:false,date:null,cal:false,calM:1,picked:null,filed:false,busy:false};
+let S={...INIT};
+const PEOPLE=[['r1','Angela Reyes','07/22/1991','20655147','Eastfield','Checking'],['r2','Daniel Reyes','11/02/1979','31184902','Harbor Street','Savings'],['r3','Daniel Reyes','04/17/1988','40718826','Harbor Street','Checking, Savings'],['r4','Marisol Reyes','01/30/1965','18820371','Old Mill','Checking, Mortgage']];
+const PRODUCTS=[['auto','Auto loan'],['credit','Credit builder loan'],['heloc','Home equity line'],['personal','Personal loan'],['student','Student refinance']];
+const FILES=[['quote','Kitchen_remodel_quote.pdf','Uploaded 01/09/2027, 218 KB'],['paystub','Paystub_Dec2026.pdf','Uploaded 01/09/2027, 94 KB'],['check','Voided_check.pdf','Uploaded 01/09/2027, 61 KB']];
+const RATE=9.49, MONTHS=['January','February','March','April'];
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function quote(){const a=parseFloat(String(S.amount).replace(/[$,\s]/g,'')),r=RATE/1200,m=a*r/(1-(1+r)**-S.term);return{a,m,t:m*S.term}}
+
+function shell(url,nav,main){
+  const n=[['dash','Dashboard'],['pipe','My pipeline'],['cust','Customers'],['rate','Rate sheets'],['rep','Reports'],['set','Settings']];
+  return `<div class="chrome" aria-hidden="true">${IC.back}${IC.lock}<div class="url">loans.tellwickbank.example/${url}</div></div>
+  <div class="top"><strong>Tellwick Bank</strong><i class="sep"></i><span>Loan Workbench</span><div class="r"><span>Harbor Street branch</span><span>Mon 01/11/2027</span><span class="av">PS</span></div></div>
+  <div class="body"><nav aria-label="Loan Workbench">${n.map(([i,l])=>`<button data-act="nav:${i}" data-label="${l}" class="${i==nav?'sel':''}">${IC[i]}${l}</button>`).join('')}</nav><div class="main">${main}${S.busy?'<div class="busy"><div class="spin"></div>Checking the application…</div>':''}</div></div>`}
+const custStrip=(st,c)=>`<div class="box cust"><div><span>Customer</span><b>Daniel Reyes</b></div><div><span>Date of birth</span><b>04/17/1988</b></div><div><span>Customer number</span><b>40718826</b></div><div><span>Application</span><b>TW-208841</b></div><em class="st ${c}" style="font-style:normal">${st}</em></div>`;
+const tabs=x=>`<div class="tabs"><button data-act="tab:loan" data-label="Loan details tab" class="${x==0?'sel':''}">1. Loan details</button><button data-act="tab:docs" data-label="Documents tab" class="${x==1?'sel':''}">2. Documents and submission</button></div>`;
+const sel=(l,v,a)=>`<div class="fld"><span class="lb">${l}</span><button class="in" data-act="${a}" data-label="${l}"><span>${v}</span>${IC.down}</button></div>`;
+function calendar(){
+  const m=S.calM,f=new Date(2027,m,1).getDay(),d=new Date(2027,m+1,0).getDate();
+  return `<div class="cal"><header><button data-act="calprev" data-label="Previous month" aria-label="Previous month">‹</button>${MONTHS[m]} 2027<button data-act="calnext" data-label="Next month" aria-label="Next month">›</button></header><div class="cg">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<span>${x}</span>`).join('')}${'<i></i>'.repeat(f)}${Array.from({length:d},(_,i)=>`<button data-act="day:${m+1}-${i+1}" data-label="${MONTHS[m]} ${i+1}">${i+1}</button>`).join('')}</div></div>`}
+const SCREENS={
+dash:()=>shell('dashboard','dash',`<div class="hd"><h2>Dashboard</h2><button class="b p" data-act="newapp" data-label="New application">New application</button></div>
+ <div class="box kp"><div>In progress<b>14</b></div><div>Awaiting documents<b>5</b></div><div>Decisions today<b>3</b></div><div>Funded in January<b>$186,400</b></div></div>
+ <div class="box"><h3>Recent applications</h3><table class="t"><tr><th>Application</th><th>Customer</th><th>Product</th><th class="n">Amount</th><th>Status</th></tr>
+ ${[['TW-208837','Priya Nathan','Auto loan','$24,500','Awaiting documents','a'],['TW-208832','Marcus Bell','Personal loan','$8,000','Approved','g'],['TW-208829','Lena Fischer','Home equity line','$60,000','In review','b1'],['TW-208824','Tomas Ibarra','Personal loan','$12,500','In review','b1'],['TW-208819','Grace Oyelaran','Auto loan','$31,200','Awaiting documents','a'],['TW-208811','Henry Walsh','Credit builder loan','$1,500','Approved','g']].map(r=>`<tr data-act="recent:${r[0]}" data-label="application ${r[0]}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td><span class="st ${r[5]}">${r[4]}</span></td></tr>`).join('')}</table></div>`),
+search:()=>shell('applications/new','cust',`<div class="hd"><h2>New application: find the customer</h2><button class="b" data-act="cancel" data-label="Cancel">Cancel</button></div>
+ <div class="box" style="padding:16px 18px;display:flex;gap:14px;align-items:flex-end;margin-bottom:16px"><div style="width:190px">${sel('Search by','Last name','searchby')}</div><div class="fld" style="width:320px"><label for="q">Last name</label><input class="in" id="q" data-act="q" data-label="Last name" autocomplete="off" spellcheck="false" value="${esc(S.q)}"></div><button class="b p" data-act="search" data-label="Search">Search</button></div>
+ ${S.searched?`<div class="box"><h3>4 customers found</h3><table class="t"><tr><th>Name</th><th>Date of birth</th><th>Customer number</th><th>Branch</th><th>Accounts</th></tr>${PEOPLE.map(p=>`<tr tabindex="0" data-act="row:${p[0]}" data-label="${p[1]}, born ${p[2]}" class="${S.row==p[0]?'sel':''}">${p.slice(1).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div><p style="color:var(--mut);margin-top:10px">Double-click a row to open the customer in the application.</p>`:`<div class="box" style="padding:54px;text-align:center;color:var(--mut)">Search results appear here.</div>`}`),
+app(){const q=quote(),has=S.product&&S.amount&&S.termSet,p=(S.term-12)/48*100;
+ return shell('applications/TW-208841/loan','pipe',`${custStrip('Draft','')}${tabs(0)}<div class="two"><div class="box form">
+ <div class="fld"><span class="lb">Loan product</span><button class="in" data-act="product" data-label="Loan product" aria-expanded="${S.dd}"><span class="${S.product?'':'ph'}">${S.product||'Select a product'}</span>${IC.down}</button>${S.dd?`<div class="menu">${PRODUCTS.map(o=>`<button data-act="opt:${o[0]}" data-label="${o[1]}">${o[1]}</button>`).join('')}</div>`:''}</div>
+ ${sel('Loan purpose','Home improvement','purpose')}
+ <div class="fld"><label for="amt">Loan amount (USD)</label><input class="in" id="amt" data-act="amount" data-label="Loan amount" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(S.amount)}"></div>
+ ${sel('Repayment account','Checking, ending 3307','account')}
+ <div class="wide"><span class="lb">Term: <span id="tv">${S.term} months</span></span><div class="sl" data-act="term" data-label="Term slider" role="slider" tabindex="0" aria-label="Term in months" aria-valuemin="12" aria-valuemax="60" aria-valuenow="${S.term}"><i style="width:${p}%"></i><em style="left:${p}%"></em></div><div class="tk">${[12,24,36,48,60].map(x=>`<span>${x}</span>`).join('')}</div></div>
+ <div class="fld"><span class="lb">First payment date</span><button class="in" data-act="date" data-label="First payment date" aria-expanded="${S.cal}"><span class="${S.date?'':'ph'}">${S.date||'MM/DD/YYYY'}</span>${IC.cal}</button>${S.cal?calendar():''}</div>
+ ${sel('Payment method','Autopay','method')}</div>
+ <div class="box sum"><h3>Repayment estimate</h3><dl><div><dt>Fixed APR</dt><dd>${S.product?RATE+'%':'–'}</dd></div><div><dt>Amount</dt><dd>${S.amount?money(q.a||0):'–'}</dd></div><div><dt>Term</dt><dd>${S.termSet?S.term+' months':'–'}</dd></div><div><dt>Monthly payment</dt><dd>${has?money(q.m):'–'}</dd></div><div><dt>Total interest</dt><dd>${has?money(q.t-q.a):'–'}</dd></div><div><dt>First payment</dt><dd>${S.date||'–'}</dd></div></dl></div></div>
+ <div class="ft"><button class="b" data-act="cancel" data-label="Cancel">Cancel</button><button class="b" data-act="draft" data-label="Save draft">Save draft</button><button class="b p" data-act="continue" data-label="Continue">Continue</button></div>`)},
+docs:()=>shell('applications/TW-208841/documents','pipe',`${custStrip('Draft','')}${tabs(1)}<div class="docs"><div class="box"><h3>Customer uploads</h3><div class="pad">${FILES.filter(f=>!(S.filed&&f[0]=='paystub')).map(f=>`<button class="file ${S.picked==f[0]?'sel':''}" data-act="file:${f[0]}" data-label="${f[1]}">${IC.file}<span>${f[1]}<small>${f[2]}</small></span></button>`).join('')}</div></div>
+ <div class="box"><h3>Application documents</h3><div class="pad">
+ ${[['id','Photo ID','Drivers_license.pdf'],['addr','Proof of address','Electric_bill_Dec2026.pdf'],['income','Proof of income',S.filed?'Paystub_Dec2026.pdf':''],['other','Other (optional)','']].map(s=>`<button class="slot ${s[2]?'':'e'}" data-act="slot:${s[0]}" data-label="${s[1]}"><span><b>${s[1]}</b><small>${s[2]||'Drop a file here'}</small></span>${s[2]?'<em class="st g" style="font-style:normal">Received</em>':s[0]=='income'?'<em class="st a" style="font-style:normal">Required</em>':''}</button>`).join('')}</div></div></div>
+ <p style="margin-top:14px;color:var(--mut)">Credit check authorization signed by the customer on 01/11/2027.</p>
+ <div class="ft"><button class="b" data-act="back" data-label="Back">Back</button><button class="b" data-act="draft" data-label="Save draft">Save draft</button><button class="b p" data-act="submit" data-label="Submit for decision" aria-disabled="${!S.filed}">Submit for decision</button></div>`),
+done(){const q=quote();return shell('applications/TW-208841/decision','pipe',`${custStrip('Approved','g')}<div class="box dec"><span>Decision received 01/11/2027, 10:42 AM</span><h3>Application approved</h3><p>The loan agreement has been sent to Daniel Reyes for e-signature.</p><div class="dg"><div><span>Amount</span><b>${money(q.a)}</b></div><div><span>Fixed APR</span><b>${RATE}%</b></div><div><span>Monthly payment</span><b>${money(q.m)}</b></div><div><span>First payment</span><b>${S.date}</b></div></div></div>
+ <div class="box"><h3>What happens next</h3><table class="t"><tr><th>Stage</th><th>Owner</th><th>Status</th></tr><tr><td>Customer signs the loan agreement</td><td>Daniel Reyes</td><td><span class="st a">Waiting</span></td></tr><tr><td>Final compliance check</td><td>Loan operations</td><td><span class="st">Not started</span></td></tr><tr><td>Funds sent to checking, ending 3307</td><td>Loan operations</td><td><span class="st">Not started</span></td></tr></table></div>`)}
+};
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+let rendering=false, onRender=()=>{};
+function render(){
+  const a=document.activeElement, keep=a&&$('#app').contains(a)?a.dataset.act:null;
+  rendering=true; $('#app').innerHTML=SCREENS[S.screen](); rendering=false;
+  if(keep){const e=$(`#app [data-act="${keep}"]`);(e||$('#app')).focus({preventScroll:true})}
+  onRender();
+}
+const A=id=>$(`#app [data-act="${id}"]`);
+
+// ---------- The ten steps ----------
+// see = instruction in the demonstration, tryit = instruction in practice, task = prompt in the assessment
+const normAmt=v=>parseFloat(String(v).replace(/[$,\s]/g,''));
+const STEPS=[
+{title:'Start a new application',see:'Click <b>New application</b> to start a loan request.',tryit:'Click <b>New application</b> in the top right of the dashboard.',task:'Start a new loan application.',
+ nudge:'Look for the New application button at the top right of the dashboard.',target:()=>A('newapp'),
+ check:(t,v)=>t=='click'&&v=='newapp',apply(s){s.screen='search'},demo:async d=>{await d.move(A('newapp'));await d.click()}},
+{title:'Search for the customer',see:'Type the customer’s last name, <b>Reyes</b>, then press <b>Enter</b>.',tryit:'Type <b>Reyes</b> in the <b>Last name</b> field, then press <b>Enter</b>.',task:'Search for the customer by last name.',
+ nudge:'Type Reyes in the Last name field, then press Enter.',target:()=>A('q'),
+ check(t,v){if(t=='click'&&v=='q')return null;if(t=='search')return v.trim().toLowerCase()=='reyes';return false},
+ why:(t,v)=>t=='search'?(v.trim()?`You searched for “${esc(v.trim())}”.`:'The Last name field is empty.'):null,
+ apply(s){s.q='Reyes';s.searched=true},demo:async d=>{await d.move(A('q'),.3);await d.click();await d.type(A('q'),'Reyes');await d.key('Enter')}},
+{title:'Open the customer record',see:'Two customers share this name, so check the date of birth. <b>Double-click</b> the Daniel Reyes born <b>04/17/1988</b>.',tryit:'<b>Double-click</b> the Daniel Reyes born <b>04/17/1988</b>.',task:'Open the correct customer record.',
+ nudge:'Match both the name and the date of birth, 04/17/1988, then double-click that row.',target:()=>A('row:r3'),
+ check(t,v){if(t=='click'&&v=='row:r3')return null;return t=='open'&&v=='row:r3'},
+ apply(s){s.screen='app'},demo:async d=>{await d.move(A('row:r3'),.22);await d.click();S.row='r3';render();await d.click('Double-click')}},
+{title:'Select the loan product',see:'Open the <b>Loan product</b> list and select <b>Personal loan</b>.',tryit:'Open the <b>Loan product</b> list and select <b>Personal loan</b>.',task:'Select the loan product.',
+ nudge:'Open the Loan product list and select Personal loan.',target:()=>A('opt:personal')||A('product'),
+ check(t,v){if(t=='click'&&v=='product')return null;return t=='click'&&v=='opt:personal'},
+ apply(s){s.product='Personal loan';s.dd=false},demo:async d=>{await d.move(A('product'));await d.click();S.dd=true;render();await d.wait(400);await d.move(A('opt:personal'),.3);A('opt:personal').classList.add('hov');await d.click()}},
+{title:'Enter the loan amount',see:'Type <b>15000</b> in the <b>Loan amount</b> field, then press <b>Tab</b>.',tryit:'Type <b>15000</b> in the <b>Loan amount</b> field, then press <b>Tab</b>.',task:'Enter the loan amount, then press Tab.',
+ nudge:'Type 15000 in the Loan amount field, then press Tab.',target:()=>A('amount'),
+ check(t,v){if(t=='click'&&v=='amount')return null;return t=='amount'&&normAmt(v)==15000},
+ why:(t,v)=>t=='amount'?`You entered ${esc(v)}.`:null,
+ apply(s){s.amount='15,000'},demo:async d=>{await d.move(A('amount'),.3);await d.click();await d.type(A('amount'),'15000');await d.key('Tab')}},
+{title:'Set the term',see:'Drag the <b>Term</b> slider to <b>36 months</b>.',tryit:'Drag the <b>Term</b> slider to <b>36 months</b>.',task:'Set the loan term.',
+ nudge:'Drag the Term slider until it reads 36 months, then let go.',target:()=>A('term'),
+ check(t,v){if(t=='click'&&v=='term')return null;return t=='term'&&v==36},
+ why:(t,v)=>t=='term'?`You set the term to ${v} months.`:null,
+ apply(s){s.term=36;s.termSet=true},demo:async d=>{await d.move($('.sl em'));d.rip();await d.wait(250);const r=box(A('term'));await d.glide(r.x+r.w/2,r.y+r.h/2,1300,f=>{const m=12+24*f;const p=(m-12)/48*100;$('.sl i').style.width=p+'%';$('.sl em').style.left=p+'%';$('#tv').textContent=Math.round(m/12)*12+' months'})}},
+{title:'Choose the first payment date',see:'Open the <b>First payment date</b> calendar and select <b>February 10</b>.',tryit:'Open the <b>First payment date</b> calendar and select <b>February 10</b>.',task:'Set the first payment date.',
+ nudge:'Open the First payment date calendar and select February 10.',target:()=>S.cal?(A('day:2-10')||A('calprev')):A('date'),
+ check(t,v){if(t=='click'&&['date','calprev','calnext'].includes(v))return null;return t=='click'&&v=='day:2-10'},
+ apply(s){s.date='02/10/2027';s.cal=false},demo:async d=>{await d.move(A('date'));await d.click();S.cal=true;render();await d.wait(400);await d.move(A('day:2-10'));A('day:2-10').classList.add('hov');await d.click()}},
+{title:'Continue to documents',see:'Check the repayment estimate, then click <b>Continue</b>.',tryit:'Check the repayment estimate, then click <b>Continue</b>.',task:'The loan details are complete. Move on to the documents.',
+ nudge:'Click Continue at the bottom right of the form.',target:()=>A('continue'),
+ check:(t,v)=>t=='click'&&(v=='continue'||v=='tab:docs'),apply(s){s.screen='docs'},demo:async d=>{const r=box($('.sum dl'));await d.glide(r.x+r.w*.6,r.y+r.h*.6,900);await d.wait(900);await d.move(A('continue'));await d.click()}},
+{title:'File the proof of income',see:'Drag <b>Paystub_Dec2026.pdf</b> onto <b>Proof of income</b>.',tryit:'Drag <b>Paystub_Dec2026.pdf</b> onto <b>Proof of income</b>.',task:'File the customer’s proof of income.',
+ nudge:'Drag Paystub_Dec2026.pdf onto the Proof of income box.',target:()=>A('file:paystub'),target2:()=>A('slot:income'),
+ check(t,v){if(t=='click'&&/^file:/.test(v))return null;if(t=='click'&&/^slot:(income|other)/.test(v))return null;return t=='drop'&&v=='paystub>income'},
+ why(t,v){if(t!='drop')return null;const[f,s]=v.split('>');return `You dropped ${FILES.find(x=>x[0]==f)[1]} on ${A('slot:'+s).dataset.label}.`},
+ apply(s){s.filed=true;s.picked=null},demo:async d=>{const f=A('file:paystub');await d.move(f,.4);d.rip();await d.wait(300);const g=ghost('paystub');const r=box(A('slot:income'));const o=d.pos();const gx=box(f).x-o.x,gy=box(f).y-o.y;g.style.left=box(f).x+'px';g.style.top=box(f).y+'px';f.style.opacity=.35;try{await d.glide(r.x+r.w*.55,r.y+r.h*.5,1400,()=>{const p=d.pos();g.style.left=p.x+gx+'px';g.style.top=p.y+gy+'px'});A('slot:income').classList.add('over');await d.wait(350);d.rip()}finally{g.remove()}}},
+{title:'Submit for a decision',see:'Every required document is in place. Click <b>Submit for decision</b>.',tryit:'Click <b>Submit for decision</b>.',task:'Send the application for a decision.',
+ nudge:'Click Submit for decision at the bottom right.',target:()=>A('submit'),
+ check:(t,v)=>t=='click'&&v=='submit',busy:true,apply(s){s.screen='done';s.busy=false},demo:async d=>{await d.move(A('submit'));await d.click()}}
+];
+
+// ---------- Shared layout and overlay helpers ----------
+let scale=1;
+function fit(){
+  const wide=innerWidth>=900, w=wide?innerWidth-320-20-32:innerWidth-16, h=wide?innerHeight-34:1e4;
+  scale=Math.max(.3,Math.min(w/1100,h/720,1.5));
+  $('#frame').style.transform=`scale(${scale})`;$('#fit').style.width=1100*scale+'px';$('#fit').style.height=720*scale+'px';
+  $('#panel').style.height=wide?Math.max(720*scale,Math.min(innerHeight-34,600))+'px':'';
+}
+addEventListener('resize',()=>{fit();onRender()});
+function box(e){const r=e.getBoundingClientRect(),f=$('#frame').getBoundingClientRect();return{x:(r.left-f.left)/scale,y:(r.top-f.top)/scale,w:r.width/scale,h:r.height/scale}}
+const hit=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+// Place a box beside an anchor, inside the frame, without covering the things in avoid.
+function place(el,a,avoid=[]){
+  const w=el.offsetWidth,h=el.offsetHeight,g=18,cx=Math.max(10,Math.min(1090-w,a.x+a.w/2-w/2)),cy=Math.max(92,Math.min(710-h,a.y+a.h/2-h/2));
+  const c=[[a.x+a.w+g,cy],[cx,a.y+a.h+g],[a.x-w-g,cy],[cx,a.y-h-g],[800,400],[210,560],[210,100],[800,100]].map(p=>({x:p[0],y:p[1],w,h}));
+  const ok=c.filter(p=>p.x>=8&&p.y>=88&&p.x+w<=1092&&p.y+h<=712);
+  const b=ok.find(p=>!avoid.some(v=>hit(p,v)))||ok[0]||{x:cx,y:cy};
+  el.style.left=b.x+'px';el.style.top=b.y+'px';
+}
+function rings(list){$$('#fx .ring').forEach(r=>r.remove());list.filter(Boolean).forEach(t=>{const b=box(t),r=document.createElement('div');r.className='ring';r.style.cssText=`left:${b.x-6}px;top:${b.y-6}px;width:${b.w+12}px;height:${b.h+12}px`;$('#fx').append(r)})}
+function ghost(id){const g=A('file:'+id).cloneNode(true);g.removeAttribute('data-act');g.classList.add('ghost');$('#fx').append(g);return g}
+function cover(html,cb){$('#cover').innerHTML=`<div class="card" role="dialog" aria-modal="true">${html}</div>`;$('#cover').hidden=false;$('#app').inert=true;const b=$('#cover .btn');b.onclick=()=>{$('#cover').hidden=true;$('#app').inert=false;cb()};b.focus()}
+const head=m=>`<div><div class="course">Submit a personal loan application</div><h1>${m}</h1></div>`;
+const stateFor=n=>{const s={...INIT};STEPS.slice(0,n).forEach(x=>x.apply(s));return s};
+// ---------- Learner input, shared by Try It and Score It ----------
+// Every learner action goes to act(type,value,el). The current step judges it: true, false, or null for a harmless part of the step.
+let cur=0,locked=true,quietUntil=0,lastRow=0,drag=null,noClick=false,point=null;
+function act(type,val,el){
+  if(locked||rendering)return;
+  const v=STEPS[cur].check(type,val);
+  if(v===true)return right();
+  if(v===false){if(performance.now()<quietUntil)return;quietUntil=performance.now()+600;
+    const w=STEPS[cur].why&&STEPS[cur].why(type,val);
+    return wrong(w||(el&&el.dataset.label?`You clicked ${esc(el.dataset.label)}.`:'There is nothing to use there.'),!el&&type=='click')}
+  closePop();
+  if(type!='click')return;
+  if(val=='product'){S.dd=!S.dd;render()}
+  else if(val=='date'){S.cal=!S.cal;render()}
+  else if(val=='calnext'){S.calM=Math.min(3,S.calM+1);render()}
+  else if(val=='calprev'){S.calM=Math.max(1,S.calM-1);render()}
+  else if(/^row:/.test(val)){const n=performance.now();if(n-lastRow<650)return act('open',val,el);lastRow=n;S.row=val.slice(4);render()}
+  else if(/^file:/.test(val)){S.picked=S.picked==val.slice(5)?null:val.slice(5);render()}
+  else if(/^slot:/.test(val)&&S.picked){const f=S.picked;S.picked=null;render();act('drop',f+'>'+val.slice(5),A(val))}
+}
+const app=$('#app');
+app.addEventListener('click',e=>{
+  if(noClick)return;
+  if(e.target.closest('.chrome'))return;
+  if(e.detail){const f=$('#frame').getBoundingClientRect();point={x:(e.clientX-f.left)/scale,y:(e.clientY-f.top)/scale,w:1,h:1}}else point=box(e.target);
+  const el=e.target.closest('[data-act]');
+  if(!el){if(e.target.closest('.menu,.cal'))return;if(S.dd||S.cal){S.dd=S.cal=false;return render()}return act('click','blank',null)}
+  if(el.dataset.act=='search'&&STEPS[cur].title==STEPS[1].title)return act('search',A('q').value,el);
+  act('click',el.dataset.act,el);
+});
+app.addEventListener('keydown',e=>{
+  const el=e.target,a=el.dataset.act||'';
+  if(e.key=='Escape'&&(S.dd||S.cal)){S.dd=S.cal=false;render()}
+  if(e.key=='Enter'){point=box(el);
+    if(a=='q'){S.q=el.value;act('search',el.value,el);if(!locked)el.select()}
+    else if(a=='amount')el.blur();
+    else if(/^row:/.test(a))act(a=='row:r3'?'open':'click',a,el);
+    else if(a=='term')commitTerm()}
+  if(a=='term'&&!locked&&/^Arrow/.test(e.key)){e.preventDefault();showTerm(Math.max(12,Math.min(60,tempTerm()+(/Right|Up/.test(e.key)?12:-12))))}
+});
+// Pressing on a filled-in field selects its text, so a new entry replaces it.
+app.addEventListener('mousedown',e=>{if(e.target.matches('input')&&e.target.value){e.preventDefault();e.target.focus();e.target.select()}});
+app.addEventListener('focusout',e=>{
+  if(rendering||locked)return;const a=e.target.dataset.act;
+  if(a=='amount'&&e.target.value.trim()){point=box(e.target);S.amount='';act('amount',e.target.value.trim(),e.target)}
+  if(a=='term'&&!drag)commitTerm();
+});
+app.addEventListener('input',e=>{if(e.target.dataset.act=='q')S.q=e.target.value});
+const tempTerm=()=>+A('term').getAttribute('aria-valuenow');
+function showTerm(m){const s=A('term'),p=(m-12)/48*100;s.setAttribute('aria-valuenow',m);$('i',s).style.width=p+'%';$('em',s).style.left=p+'%';$('#tv').textContent=m+' months'}
+function commitTerm(){const m=tempTerm();if(m==S.term)return;point=box($('.sl em'));act('term',m,A('term'));if(!locked)showTerm(S.term)}
+app.addEventListener('pointerdown',e=>{
+  if(locked||e.button)return;const el=e.target.closest('[data-act]'),a=el&&el.dataset.act;if(!a)return;
+  if(a=='term'){if(STEPS[cur].check('click','term')!==null)return;closePop();drag={k:'term'};slide(e)}
+  else if(/^file:/.test(a)&&STEPS[cur].check('click',a)===null)drag={k:'file',id:a.slice(5),x:e.clientX,y:e.clientY};
+});
+function slide(e){const r=A('term').getBoundingClientRect();showTerm(12+12*Math.max(0,Math.min(4,Math.round((e.clientX-r.left)/r.width*4))))}
+const slotAt=e=>{const x=document.elementFromPoint(e.clientX,e.clientY);return x&&x.closest('.slot')};
+addEventListener('pointermove',e=>{
+  if(!drag)return;if(drag.k=='term')return slide(e);
+  if(!drag.g){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;closePop();const b=box(A('file:'+drag.id));drag.b=b;drag.g=ghost(drag.id);A('file:'+drag.id).style.opacity=.35}
+  drag.g.style.left=drag.b.x+(e.clientX-drag.x)/scale+'px';drag.g.style.top=drag.b.y+(e.clientY-drag.y)/scale+'px';
+  $$('.slot.over').forEach(s=>s.classList.remove('over'));const s=slotAt(e);if(s)s.classList.add('over');
+});
+function endDrag(e){
+  if(!drag)return;const d=drag;drag=null;
+  if(d.k=='term'){noClick=true;setTimeout(()=>noClick=false,60);return commitTerm()}
+  if(!d.g)return;
+  noClick=true;setTimeout(()=>noClick=false,60);d.g.remove();const s=e.type=='pointerup'&&slotAt(e);S.picked=null;render();
+  if(s){point=box(A(s.dataset.act));act('drop',d.id+'>'+s.dataset.act.slice(5),A(s.dataset.act))}
+}
+addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
+
+function closePop(){const p=$('#fx .pop');if(p)p.remove()}
+function pop(good,title,html,btn){
+  closePop();const p=document.createElement('div');p.className='tip pop'+(good?' good':'');p.setAttribute('role','alert');
+  p.innerHTML=`<h4>${title}</h4>${html}${btn?`<div><button>${btn}</button></div>`:''}`;$('#fx').append(p);
+  const st=STEPS[cur],t=[st.target(),st.target2&&st.target2()].filter(Boolean).map(box);
+  place(p,point||t[0]||{x:500,y:300,w:1,h:1},good?[]:t);
+  if(btn)$('button',p).onclick=closePop;
+}
+// Finish the step: lock input, show feedback, apply the result, then open the next step.
+async function advance(){
+  const st=STEPS[cur],zz=ms=>new Promise(r=>setTimeout(r,ms));
+  if(st.busy){await zz(700);closePop();S.busy=true;render();await zz(1300)}else{S=stateFor(cur+1);if(S.screen!=stateFor(cur).screen){await zz(900)}render();await zz(S.screen==stateFor(cur).screen?1000:0)}
+  S=stateFor(cur+1);closePop();cur++;render();
+  if(cur<10){locked=false;panel();$('#frame').scrollTop=0}else finish();
+}
+// ---------- Try It: guided practice ----------
+let misses=Array(10).fill(0),hint=false,ended=false;
+onRender=()=>{const s=STEPS[cur];rings(hint&&s&&!locked?[s.target(),s.target2&&s.target2()]:[])};
+function right(){locked=true;hint=false;rings([]);pop(true,'Correct','');advance()}
+function wrong(what){misses[cur]++;pop(false,'Incorrect',`${what} ${STEPS[cur].nudge}`,'Try again');panel()}
+function panel(){
+  const s=STEPS[Math.min(cur,9)];
+  $('#panel').innerHTML=head('Try It')+`<div class="bar" aria-hidden="true">${STEPS.map((_,i)=>`<i class="${i<cur?'on':i==cur?'now':''}"></i>`).join('')}</div>`+(ended?
+  `<h2>Application approved</h2><p>You completed all 10 steps, ${misses.filter(m=>!m).length} of them correctly the first time.</p><div class="rowb push"><button class="btn" id="again">Practice again</button></div>`:
+  `<div aria-live="polite"><div class="stepno">Step ${cur+1} of 10</div><h2 style="font-weight:400;font-size:20px">${s.tryit}</h2></div>
+  <p class="dim">${misses[cur]?'The next step opens once you get this one right.':'Do this in the application.'}</p>
+  <div class="push rowb"><button class="btn" id="hint">${hint?'Hide hint':'Show me where'}</button><button class="btn alt" id="again">Start over</button></div>`);
+  $('#again').onclick=begin;if($('#hint'))$('#hint').onclick=()=>{hint=!hint;onRender();panel();$('#hint').focus()};
+}
+function finish(){ended=true;panel()}
+function begin(){if(locked&&!ended&&started)return;started=true;cur=0;misses.fill(0);hint=ended=false;S=stateFor(0);closePop();locked=false;render();panel()}
+let started=false;
+fit();render();panel();$$('#panel .btn').forEach(b=>b.disabled=true);
+cover(`<h2>Practice submitting a personal loan application</h2><p>Daniel Reyes wants to borrow $15,000 to remodel a kitchen. Complete the application yourself in Tellwick Bank’s Loan Workbench.</p><ul><li>Read the instruction on the panel, then do it in the application.</li><li>If something is incorrect, you will see why and can try again.</li><li>The next step opens only when the current one is correct.</li></ul><button class="btn">Start practice</button>`,begin);
+</script></body></html>
